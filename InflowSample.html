@@ -2269,7 +2269,7 @@ function askAnswer(q){
   return '<p>I am not able to help with that one right here, but our sales team will be glad to. You can:</p><ul><li>Write to <a href="mailto:ciscosales@inflow.com"><b>ciscosales@inflow.com</b></a></li><li>Or try a <b>SKU, brand or product type</b> and I will check for you</li></ul>'+askLinks([['#/products','Browse products']]);
 }
 function renderAskLog(){const l=$('#ask-log');if(!l)return;document.querySelectorAll('[data-act="ask-chip"]').forEach(c=>{const r=c.parentElement;if(r)r.style.display=S.askLog.length?'none':''});l.innerHTML=S.askLog.map(m=>`<div class="ask-q">${esc(m.q)}</div><div class="ask-a">${m.a}</div>`).join('')||'<p class="muted">Ask a question, or pick one below.</p>';l.scrollTop=l.scrollHeight}
-function askSend(q){q=q.trim();if(!q)return;if(!$('#ask-log'))openAsk();S.askLog.push({q,a:askAnswer(q)});renderAskLog();const i=$('#ask-q');if(i){i.value='';i.focus()}const g=$('#gsearch');if(g)g.value=''}
+function askSend(q){q=q.trim();if(!q)return;if(!$('#ask-log'))openAsk();S.askLog.push({q,a:'',t:''});renderAskLog();const i=$('#ask-q');if(i){i.value='';i.focus()}const g=$('#gsearch');if(g)g.value=''}
 function openAsk(){const ex=[S.products[0]?`Is ${S.products[0].product_name} available?`:'Is the Cisco Catalyst 9200L available?','How do I book a demo?','Tell me about the Cisco 360 Partner Program','Which categories do you offer?'];
   openOverlay({kind:'modal',wide:true,title:'Ask Inflow',body:`<p class="muted small">Answers come from this site's catalogue, stock figures and pages. For confirmed pricing and lead times, send an RFQ.</p><div id="ask-log" class="ask-log" aria-live="polite"></div><div class="row" style="margin:8px 0">${ex.map(x=>`<button type="button" class="chip" data-act="ask-chip" data-q="${esc(x)}">${esc(x)}</button>`).join('')}</div><form id="askform" class="row" style="flex-wrap:nowrap"><label class="sr-only" for="ask-q">Your question</label><input id="ask-q" type="text" autocomplete="off" placeholder="Ask Inflow" style="flex:1;min-width:0" data-autofocus><button class="btn cta" type="submit">Ask</button></form>`,footer:'<button class="btn g" type="button" data-act="close-ov">Close</button>'});renderAskLog()}
 function askInflow(q){closeSugg();openAsk();if(q)askSend(q)}
@@ -2340,8 +2340,11 @@ async function llmAnswer(q){const c=S.llm,hist=S.askLog.slice(-7,-1).filter(m=>m
 async function askSend(q){q=q.trim();if(!q)return;if(!$('#ask-log'))openAsk();
   const e={q,a:'<div class="ask-typing" role="status"><span class="sr-only">Preparing your answer</span><i></i><i></i><i></i></div>',t:'',src:''};S.askLog.push(e);renderAskLog();
   const i=$('#ask-q');if(i){i.value='';i.focus()}const g=$('#gsearch');if(g)g.value='';
-  const det=askAnswer(q),own=S.askKind==='company';
-  if(llmReady(S.llm)&&!own){try{const r=await llmAnswer(q);e.a=r.html;e.t=r.text;e.src='ai';e.web=S.webUsed}catch(err){e.a=det;e.src='fallback';S.llmErr=(err&&(err.status?'HTTP '+err.status+(err.detail?' - '+err.detail:''):err.message))||'Unknown error';console.warn('Ask Inflow AI failed:',S.llmErr)}}else e.a=det;
+  /* LLM-ONLY: every reply comes from the model. The rule-based askAnswer()/askPeople() are never called here. */
+  const _msg=(t)=>`<p>${t} Please try again, or write to <a href="mailto:ciscosales@inflow.com"><b>ciscosales@inflow.com</b></a> and our team will help.</p>`;
+  if(!llmReady(S.llm)){e.a=_msg('The assistant is not connected yet (open the LLM settings, add the API key and enable it).');e.src='unavailable';S.llmErr='LLM is not enabled or has no API key/endpoint';}
+  else{try{const r=await llmAnswer(q);e.a=r.html;e.t=r.text;e.src='ai';e.web=S.webUsed;S.llmErr=''}
+    catch(err){e.a=_msg('Sorry, I could not get an answer just now.');e.src='error';S.llmErr=(err&&(err.status?'HTTP '+err.status+(err.detail?' - '+err.detail:''):err.message))||'Unknown error';console.warn('Ask Inflow AI failed:',S.llmErr)}}
   if(!e.t){const d=document.createElement('div');d.innerHTML=e.a;e.t=d.textContent.trim().slice(0,600)}
   
   renderAskLog();const qi=$('#ask-q');if(qi){qi.disabled=false;qi.scrollIntoView({block:'nearest'})}}
