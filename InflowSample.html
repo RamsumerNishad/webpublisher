@@ -494,6 +494,15 @@ a[data-nav="cisco-360"]{color:var(--cis)}
 .slide .art .pimg.fallback b{color:#334155}
 .slide .art .pimg.fallback span{color:#475569}
 h1[tabindex="-1"]:focus,h1[data-focus]:focus,.slide h1:focus{outline:none}
+
+/* Ask Inflow: keep the question box always visible */
+.ask-log{max-height:min(46vh,calc(100dvh - 330px));min-height:120px}
+#askform{position:sticky;bottom:0;z-index:2;background:var(--surface);padding:10px 0 2px;margin:0;border-top:1px solid var(--line)}
+#askform input{font-size:16px}
+@media(max-width:600px){.ask-log{max-height:calc(100dvh - 360px)}.ask-chips-hide{display:none}}
+
+.ask-a,.ask-a *{user-select:text;-webkit-user-select:text}
+.ask-addr{display:block;font-style:normal;line-height:1.6;background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--cta);border-radius:8px;padding:10px 14px;margin:6px 0}
 </style>
 </head>
 <body>
@@ -2179,13 +2188,64 @@ function askProducts(q){
 }
 function askCards(L){return `<div class="ask-cards">${L.map(p=>`<div class="ask-p"><div><b>${esc(p.product_name)}</b> <span class="tag accent">${esc(p.oem_brand)}</span><div class="muted small mono">${esc(p.sku)} · ${esc(p.category)}</div>${stockHTML(p)}<div class="muted small">${esc(p.warehouse_location||'')}${p.price_inr?' · '+inr(p.price_inr)+' per unit':' · Price on request'}</div></div><div class="row"><button class="btn cta sm" type="button" data-act="addcart" data-sku="${esc(p.sku)}">Get best price</button><button class="btn s sm" type="button" data-act="specs" data-sku="${esc(p.sku)}">Specs</button></div></div>`).join('')}</div>`}
 const askLinks=a=>`<div class="row" style="margin-top:8px">${a.map(([h,l])=>`<a class="btn s sm" href="${h}">${l}</a>`).join('')}</div>`;
+const INFLOW_SITE={asOf:'3 Dec 2026',source:'https://inflowtechnologies.com/about-us/',
+ about:'Inflow Technologies was founded in 2005 and is headquartered in Bangalore. It is a value-added ICT distributor focused on Networking, Cybersecurity, Unified Communications and Collaboration, AIDC, Surveillance, and Server & Storage, with 50+ locations in South Asia, 150+ certified technical resources, 2,000+ channel partners and an annual run-rate revenue of USD 900+ million.',
+ office:'Inflow House, No. 33 & 34, Indiranagar 1st Stage, Off 100 Feet Road, Bengaluru, Karnataka 560038',
+ officeLines:['Inflow Technologies Pvt. Ltd.','Inflow House, No. 33 & 34,','Indiranagar 1st Stage, Off 100 Feet Road,','Bengaluru, Karnataka 560038'],
+ bio:{'Byju Pillai':'He has over 30 years in the IT industry across sales, marketing, finance, distribution and business management, and he developed the "Technology Enabler" distribution model that Inflow is built on. Before founding Inflow he established Select Technologies in 1999, the company behind the "ace" networking brand in India.'},
+ headcount:'We are a team of 300+ people, including 150+ certified technical experts, supported by 250+ years of combined management experience, and we work with 2,000+ channel partners across South Asia.',
+ leaders:[['Byju Pillai','Group Managing Director'],['Atul Gaur','Director'],['Raunak Jagasia','Director'],['Vijay Ajmera','Director']],
+ management:[['Anjali Deshpande','Vice President Channels'],['Kousalya Narayan','Vice President South Asia Channels'],['Najeeba Abdul','Vice President Channels (Strategic Accounts)'],['Nancy Varghese','Head HR & Admin'],['Pradeepan V','Chief Technology Officer'],['Rajesh Kumar','Sr. Vice President Tech BU'],['Rajiv Unnikrishnan','Sr. Vice President Channel Development'],['Santosh Sankunny','Sr. Vice President Cisco BU'],['Soumit Bhattacharyya','Sr. Vice President Service BU & Marketing'],['Tirupati Rao Vaddi','Chief Financial Officer'],['Umesh Menon','Sr. Vice President Enterprise Channels'],['Vijay G','Sr. Vice President Business Operations']],
+ solutions:[['Cybersecurity','Protecting systems, networks and data from evolving threats'],['Networking','The foundation every organisation needs, whatever its size'],['Unified Communications & Collaboration','Voice, messaging, video, email and file sharing working together'],['Surveillance','Security measures that keep unauthorised people out'],['Server & Storage','Servers and storage to manage and protect enterprise data'],['Endpoint & Workspace Solutions','Reliable devices and peripherals for remote and hybrid work'],['AIDC','Automatic identification and data capture technologies']],
+ techfluential:'Pre-sales support, our Centre of Excellence, our Technical Assistance Centre, the Training Academy and post-sales support',
+ services:[['Professional Services (Inflow Care)','Professional services for partners and their customers.'],['TAC Support (Inflow TAC)','A 24/7 technical assistance centre.'],['Learning & Development (Inflow Academy)','Training and certification programs for partners.'],['Inflow Seal','Managed services with a customised approach.']]};
+const askSrc=()=>'';
+function askCompany(t){
+  const L=r=>r.map(([n,x])=>`<li><b>${esc(n)}</b>, ${esc(x)}</li>`).join('');
+  if(/\bceo\b|chief executive|who (runs|leads|heads)|head of (the )?company/.test(t))return `<p>Inflow is led by our Group Managing Director, <b>Byju Pillai</b>, together with our directors <b>Atul Gaur</b>, <b>Raunak Jagasia</b> and <b>Vijay Ajmera</b>. They have been steering the company's growth across South Asia. Would you like to know more about our team or what we do?</p>`;
+  const role=[[/\bcto\b|chief technology/,'Chief Technology Officer','Our Chief Technology Officer is'],[/\bcfo\b|chief financial/,'Chief Financial Officer','Our Chief Financial Officer is'],[/\bhr\b|human resources/,'Head HR','Our HR and Admin team is headed by'],[/managing director|\bmd\b|founder/,'Group Managing Director','Our Group Managing Director is']].find(([r])=>r.test(t));
+  if(role){const m=[...INFLOW_SITE.leaders,...INFLOW_SITE.management].filter(([n,x])=>x.includes(role[1]));if(m.length)return `<p>${role[2]} <b>${esc(m[0][0])}</b>. Anything else you would like to know about our team?</p>`}
+  if(/team|leader|director|management|who are/.test(t))return `<p>Happy to introduce our people! Our leadership is <b>Byju Pillai</b> (Group Managing Director) with directors Atul Gaur, Raunak Jagasia and Vijay Ajmera. Here is our management team:</p><ul>${L(INFLOW_SITE.management)}</ul><p>${esc(INFLOW_SITE.headcount)} If you want to reach the right person, tell me what you need and I will point you in the right direction.</p>`;
+  if(/service|support|training|academy|care|\btac\b|seal|techfluential|what (do|can) you (do|offer|sell)|offerings?|portfolio|what (products|solutions|brands|oems?|vendors)|which (brands|oems?|vendors)|\boems?\b|vendors?|what (all )?(you|inflow) (do|offer)/.test(t)){
+    const narrow=/\b(tac|academy|training|care|seal|support|professional|techfluential)\b/.test(t)&&!/product|oem|brand|solution|offer|portfolio|everything|what do you|vendor/.test(t);
+    const svc=`<p><b>Services</b></p><ul>${INFLOW_SITE.services.map(([n,x])=>`<li><b>${esc(n)}</b>: ${esc(x)}</li>`).join('')}</ul>`;
+    if(narrow)return `<p>Here is how we support our partners:</p>${svc}${/techfluential/.test(t)?`<p><b>Techfluential</b></p><p>${esc(INFLOW_SITE.techfluential)}.</p>`:''}<p>Tell me what you are working on and I can suggest where we can help.</p>`;
+    const br=[...new Set(S.products.map(p=>p.oem_brand).filter(Boolean))];
+    return `<p>We do much more than distribution. Here is a quick look at what Inflow offers:</p><p><b>Products &amp; solutions</b></p><ul>${INFLOW_SITE.solutions.map(([n,x])=>`<li><b>${esc(n)}</b>: ${esc(x)}</li>`).join('')}</ul>${br.length?`<p><b>Brands (OEMs) you can explore on this portal</b></p><p>${br.map(esc).join(', ')}.</p>`:''}${svc}<p><b>Techfluential</b></p><p>Our edge across the partner journey: ${esc(INFLOW_SITE.techfluential)}.</p><p>Tell me which area you are interested in, a product, a brand or a service, and I will help you from there.</p>`+askLinks([['#/products','Browse products'],['#/collaterals','Collaterals'],['#/coe','Visit the COE']])}
+  if(/office|headquarter|head ?office|located|location|where are you/.test(t)){const L=INFLOW_SITE.officeLines,txt=L.join('\n');return `<p>Here is our corporate office:</p><address class="ask-addr">${L.map((x,i)=>i?esc(x):`<b>${esc(x)}</b>`).join('<br>')}</address><div class="row" style="margin:8px 0"><button class="btn s sm" type="button" data-act="copy-text" data-text="${esc(txt)}">Copy address</button><a class="btn s sm" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(L.slice(1).join(' '))}" target="_blank" rel="noopener">Open in Maps</a></div><p>We also have a presence in 50+ locations across South Asia. To arrange a meeting, please write to us at <a href="mailto:ciscosales@inflow.com">ciscosales@inflow.com</a>.</p>`}
+  return `<p>${esc(INFLOW_SITE.about)} We would love to help you, so ask me about a product, a demo or our services.</p>`;
+}
+function askPeople(t){
+  const ALL=[...INFLOW_SITE.leaders,...INFLOW_SITE.management];
+  const parts=t.split(/[^a-z]+/).filter(w=>w.length>=4&&!['kumar','team','tell','more','about','whom','what','with','your','from'].includes(w));
+  const named=ALL.filter(([n])=>parts.some(w=>n.toLowerCase().split(' ').includes(w)));
+  if(named.length===1){const [n,r]=named[0],bio=INFLOW_SITE.bio[n];return `<p><b>${esc(n)}</b> is our ${esc(r)}.${bio?' '+esc(bio):''} Is there anything else you would like to know about our team?</p>`}
+  if(named.length>1)return `<p>Here are the people I know by that name:</p><ul>${named.map(([n,r])=>`<li><b>${esc(n)}</b>, ${esc(r)}</li>`).join('')}</ul>`;
+  if(/\b(g?md)\b|managing director|\bfounder\b/.test(t)&&!/directors/.test(t))return `<p>Our Group Managing Director is <b>Byju Pillai</b>. ${esc(INFLOW_SITE.bio['Byju Pillai'])} Is there anything else you would like to know about our team?</p>`;
+  const LI=r=>`<ul>${r.map(([n,x])=>`<li><b>${esc(n)}</b>, ${esc(x)}</li>`).join('')}</ul>`;
+  if(/\bvps?\b|vice presidents?/.test(t)&&!/\bhr\b/.test(t)){
+    const sr=/\bsr\b|senior/.test(t),m=INFLOW_SITE.management.filter(([n,x])=>/Vice President/.test(x)&&(!sr||/^Sr\./.test(x)));
+    return `<p>${sr?'Our Senior Vice Presidents are':'Our Vice Presidents are'}:</p>${LI(m)}<p>Tell me what you need and I will point you to the right person.</p>`}
+  if(/\bdirectors?\b/.test(t)&&!/managing director|\bmd\b/.test(t))return `<p>Our Group Managing Director and Directors are:</p>${LI(INFLOW_SITE.leaders)}<p>Would you like to know more about any of them?</p>`;
+  if(/\bleaders?\b|leadership|board/.test(t)&&!/management/.test(t))return `<p>Our leadership team:</p>${LI(INFLOW_SITE.leaders)}`;
+  if(/\bhr\b|human resources/.test(t)){const m=INFLOW_SITE.management.filter(([n,x])=>/HR/.test(x));return `<p>Our HR and Admin is headed by <b>${esc(m[0][0])}</b>.</p>`}
+  if(/chief|c-?level|c-?suite/.test(t)&&!/\bceo\b|executive/.test(t)){const m=INFLOW_SITE.management.filter(([n,x])=>/^Chief/.test(x));return `<p>Our Chief Officers are:</p>${LI(m)}`}
+  if(/how many (people|employees|engineers|staff)|team size|team strength|headcount|employees|number of (people|employees)/.test(t))return `<p>${esc(INFLOW_SITE.headcount)}</p>`;
+  if(/who (handles|manages|heads|leads|looks after|is in charge of|takes care of|is responsible)|head of|in charge/.test(t)){
+    const d=[[/cisco/,'Cisco BU'],[/tech|engineer/,'Tech BU'],[/enterprise/,'Enterprise Channels'],[/strategic/,'Strategic Accounts'],[/south asia/,'South Asia Channels'],[/channel/,'Channel'],[/service|marketing/,'Service BU & Marketing'],[/operation/,'Business Operations'],[/\bhr\b|people|admin/,'HR & Admin'],[/financ|account/,'Chief Financial']].find(([r])=>r.test(t));
+    if(d){const m=INFLOW_SITE.management.filter(([n,r])=>r.includes(d[1]));if(m.length)return `<p>${m.length>1?'You can speak to':'That is'} ${m.map(([n,r])=>`<b>${esc(n)}</b>, our ${esc(r)}`).join('; and ')}. For the quickest help, you can also write to <a href="mailto:ciscosales@inflow.com">ciscosales@inflow.com</a>.</p>`}
+  }
+  return null;
+}
 function askAnswer(q){
   const t=q.toLowerCase(),has=r=>r.test(t),P=askProducts(q);
-  const other=has(/\bdemo\b|book a|appointment|\bcoe\b|centre of excellence|visit|tour|partner program|\b360\b|battle|compare|comparison|\bvs\b|versus|datasheet|brochure|collateral|\bpdf\b|case study|register|sign ?up|log ?in|sign in|password|account|profile|categor|what do you (sell|offer)|solutions|portfolio|warehouse|address|contact|phone/);
-  if(has(/^(hi|hello|hey)\b/)&&t.length<20)return '<p>Hello! Ask me about stock for a product, how to book a demo or visit the COE, or about the Cisco 360 Partner Program.</p>';
+  const other=has(/\btac\b|academy|inflow (care|seal)|techfluential|\bservices?\b|\boems?\b|vendors?|\bdemo\b|book a|appointment|\bcoe\b|centre of excellence|visit|tour|partner program|\b360\b|battle|compare|comparison|\bvs\b|versus|datasheet|brochure|collateral|\bpdf\b|case study|register|sign ?up|log ?in|sign in|password|account|profile|categor|what do you (sell|offer)|solutions|portfolio|warehouse|address|contact|phone|about (you|inflow|us|the company)|who (are|is|runs|owns|founded) (you|inflow|the)|ceo|cto|cfo|coo|founder|chairman|managing director|director|leadership|management|head ?quarters?|head office|company|your team|our team|the team|team|services?|history|established|founded/);
+  if(has(/^(hi|hello|hey)\b/)&&t.length<20)return '<p>Hello, and welcome! I am Inflow Assistance. I can help you check stock, book a demo, visit our Centre of Excellence, or learn about Inflow and the Cisco 360 Partner Program. What can I help you with today?</p>';
+  {const pe=askPeople(t);if(pe)return pe}
   if(P.length&&!other){
     if(P.length===1){const p=P[0],s=stockOf(p);return `<p>${s.k==='ok'?'Yes. ':s.k==='warn'?'Limited. ':'Not right now. '}<b>${esc(p.product_name)}</b>: ${esc(s.text.charAt(0).toLowerCase()+s.text.slice(1))}${p.warehouse_location?' at '+esc(p.warehouse_location):''}.</p>${askCards(P)}`}
     return `<p>I found ${P.length} matching products and their current stock.</p>${askCards(P)}`}
+  if(has(/about (you|inflow|us|the company)|who (are|is|runs|owns|founded) (you|inflow|the)|\bceo\b|\bcto\b|\bcfo\b|\bcoo\b|\bg?md\b|\bvps?\b|founder|chairman|managing director|director|leadership|management|head ?quarters?|head office|corporate office|company|your team|our team|the team|\bteam\b|services?|history|established|founded|\bhr\b|what (do|can) you (do|offer|sell)|offerings?|portfolio|\btac\b|academy|inflow (care|seal)|techfluential|training|what (products|solutions|brands|oems?|vendors)|which (brands|oems?|vendors)|\boems?\b|vendors?/)&&!has(/partner program|\b360\b|\bdemo\b|battle|datasheet|collateral/))return askCompany(t);
   if(has(/partner program|\b360\b/))return '<p>The Cisco 360 Partner Program page has the overview video and a shortcut to the Cisco products we stock.</p>'+askLinks([['#/cisco-360','Cisco 360 Partner Program']]);
   if(has(/\bdemo\b|book a|appointment/))return '<p>You can book a demo in a few steps: pick the product or solution, choose online or in person, then a date and time. No account is needed.</p>'+askLinks([['#/demo','Book a demo']]);
   if(has(/\bcoe\b|centre of excellence|visit|tour/))return '<p>You can arrange a visit to our Centre of Excellence for a hands-on look at the hardware.</p>'+askLinks([['#/coe','Visit the COE']]);
@@ -2195,45 +2255,50 @@ function askAnswer(q){
   if(has(/categor|what do you (sell|offer)|solutions|portfolio/))return `<p>We cover three areas:</p><ul>${SEVEN.map(s=>`<li><b>${esc(s.name)}</b>: ${S.products.filter(p=>p.category===s.name).length} products</li>`).join('')}</ul>`+askLinks([['#/products','Browse products'],['#/solutions','Solutions']]);
   if(has(/warehouse|address|contact|phone/))return '<p>Warehouse locations and contact details are not published on this site yet. Send a quote request and our team will confirm stock and delivery by email.</p>';
   if(has(/quote|rfq|pricing|best price/))return '<p>Add products to your RFQ cart with <b>Get best price</b>, then send the request. Sales replies with pricing and lead time.</p><div class="row" style="margin-top:8px"><button class="btn cta sm" type="button" data-act="open-cart">Open RFQ cart</button></div>';
-  return '<p>I could not find that in our catalogue or pages. Try a SKU, brand or product type, or send a quote request and sales will confirm availability.</p>'+askLinks([['#/products','Browse products']]);
+  return '<p>I am not able to help with that one right here, but our sales team will be glad to. Please write to them at <a href="mailto:ciscosales@inflow.com">ciscosales@inflow.com</a>, or try a SKU, brand or product type and I will check for you.</p>'+askLinks([['#/products','Browse products']]);
 }
-function renderAskLog(){const l=$('#ask-log');if(!l)return;l.innerHTML=S.askLog.map(m=>`<div class="ask-q">${esc(m.q)}</div><div class="ask-a">${m.a}</div>`).join('')||'<p class="muted">Ask a question, or pick one below.</p>';l.scrollTop=l.scrollHeight}
+function renderAskLog(){const l=$('#ask-log');if(!l)return;document.querySelectorAll('[data-act="ask-chip"]').forEach(c=>{const r=c.parentElement;if(r)r.style.display=S.askLog.length?'none':''});l.innerHTML=S.askLog.map(m=>`<div class="ask-q">${esc(m.q)}</div><div class="ask-a">${m.a}</div>`).join('')||'<p class="muted">Ask a question, or pick one below.</p>';l.scrollTop=l.scrollHeight}
 function askSend(q){q=q.trim();if(!q)return;if(!$('#ask-log'))openAsk();S.askLog.push({q,a:askAnswer(q)});renderAskLog();const i=$('#ask-q');if(i){i.value='';i.focus()}const g=$('#gsearch');if(g)g.value=''}
 function openAsk(){const ex=[S.products[0]?`Is ${S.products[0].product_name} available?`:'Is the Cisco Catalyst 9200L available?','How do I book a demo?','Tell me about the Cisco 360 Partner Program','Which categories do you offer?'];
   openOverlay({kind:'modal',wide:true,title:'Ask Inflow',body:`<p class="muted small">Answers come from this site's catalogue, stock figures and pages. For confirmed pricing and lead times, send an RFQ.</p><div id="ask-log" class="ask-log" aria-live="polite"></div><div class="row" style="margin:8px 0">${ex.map(x=>`<button type="button" class="chip" data-act="ask-chip" data-q="${esc(x)}">${esc(x)}</button>`).join('')}</div><form id="askform" class="row" style="flex-wrap:nowrap"><label class="sr-only" for="ask-q">Your question</label><input id="ask-q" type="text" autocomplete="off" placeholder="Ask Inflow" style="flex:1;min-width:0" data-autofocus><button class="btn cta" type="submit">Ask</button></form>`,footer:'<button class="btn g" type="button" data-act="close-ov">Close</button>'});renderAskLog()}
 function askInflow(q){closeSugg();openAsk();if(q)askSend(q)}
-Object.assign(ACTIONS,{'ask-go':()=>askInflow($('#gsearch').value.trim()),'ask-chip':el=>askSend(el.dataset.q)});
+Object.assign(ACTIONS,{'copy-text':async el=>{const t=el.dataset.text||'';try{await navigator.clipboard.writeText(t)}catch(e){const x=document.createElement('textarea');x.value=t;x.style.cssText='position:fixed;opacity:0';document.body.appendChild(x);x.select();try{document.execCommand('copy')}catch(_){}x.remove()}const o=el.textContent;el.textContent='Copied';setTimeout(()=>{el.textContent=o},1600)},'ask-go':()=>askInflow($('#gsearch').value.trim()),'ask-chip':el=>askSend(el.dataset.q)});
 document.addEventListener('submit',e=>{if(e.target.id==='askform'){e.preventDefault();askSend($('#ask-q').value)}});
 /* ===== v7: LLM settings for Ask Inflow ===== */
-const LLM_DEF_SYS=`You are "Ask Inflow", the assistant on Inflow Technologies' partner portal.
+const LLM_DEF_SYS=`You are "Ask Inflow", the assistant on Inflow Technologies' partner portal. Introduce yourself as "Inflow Assistance" when greeting someone or when asked who you are.
+Tone: write like a warm, friendly member of the Inflow team talking to a partner or customer. Use "we" and "our", a natural conversational voice, short sentences, and an offer to help further. Never sound robotic.
 Rules:
 - Use ONLY the CONTEXT JSON below. Never invent stock, prices, specs, dates, contacts or products.
+- Never tell the person that you searched, looked something up, read a website, used a context, data, catalogue or source, or that something is "not listed" or "not found on the site". Speak as if this is simply what you know about Inflow.
+- Company, team, leadership, services or "about Inflow" questions: answer from inflow_company in the CONTEXT. If it does not cover the question, use the web_search tool (limited to inflowtechnologies.com) and answer in your own words, without mentioning the search or the website. Never answer these from memory. Inflow has no CEO title in its leadership: if asked who the CEO or head is, say Inflow is led by Group Managing Director Byju Pillai together with directors Atul Gaur, Raunak Jagasia and Vijay Ajmera.
+- When asked about a specific designation, answer only for that designation. Directors: the Group Managing Director plus the Directors. HR head: only the HR head. VP or Vice Presidents: only the Vice Presidents (Sr. Vice Presidents only if Senior is asked). A single role such as CTO or CFO: only that person. Do not add other people.
+- If no matching product is found, or the person asks something you cannot answer, kindly say you will gladly connect them with the sales team and give ciscosales@inflow.com. This is the only contact detail you may give.
 - If the answer is not in the context, say so briefly and suggest sending an RFQ.
 - Decide which products to show by listing their SKUs (only SKUs that exist in the context).
 - Keep answers short, plain text, no markdown.
 - Reply with ONLY a JSON object, no code fences:
 {"answer":"short reply","skus":["SKU1"],"links":[{"label":"text","href":"#/page"}],"action":"none|open_rfq|book_demo|visit_coe"}`;
 const LLM_PRE={anthropic:{endpoint:'https://api.anthropic.com/v1/messages',model:'claude-sonnet-5-5'},openai:{endpoint:'https://api.openai.com/v1/chat/completions',model:'gpt-4o-mini'},custom:{endpoint:'',model:''}};
-S.llm=Object.assign({enabled:false,provider:'anthropic',endpoint:LLM_PRE.anthropic.endpoint,model:LLM_PRE.anthropic.model,apiKey:'',temperature:0.2,maxTokens:700,system:LLM_DEF_SYS},store.get('llm',{}));
+S.llm=Object.assign({enabled:false,provider:'anthropic',endpoint:LLM_PRE.anthropic.endpoint,model:LLM_PRE.anthropic.model,apiKey:'',temperature:0.2,maxTokens:1500,webSearch:true,system:LLM_DEF_SYS},store.get('llm',{}));
 const llmReady=c=>!!(c.enabled&&c.endpoint&&(c.provider==='custom'||c.apiKey));
 async function llmCall(c,sys,msgs){
   const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),25000);msgs=msgs.filter(m=>m.content);
   try{
     let url=c.endpoint,hd={'content-type':'application/json'},body;
-    if(c.provider==='anthropic'){hd['x-api-key']=c.apiKey;hd['anthropic-version']='2023-06-01';hd['anthropic-dangerous-direct-browser-access']='true';body={model:c.model,max_tokens:+c.maxTokens||700,temperature:+c.temperature,system:sys,messages:msgs}}
+    if(c.provider==='anthropic'){hd['x-api-key']=c.apiKey;hd['anthropic-version']='2023-06-01';hd['anthropic-dangerous-direct-browser-access']='true';body={model:c.model,max_tokens:Math.max(+c.maxTokens||700,c.webSearch!==false?1500:0),temperature:+c.temperature,system:sys,messages:msgs};if(c.webSearch!==false)body.tools=[{type:'web_search_20250305',name:'web_search',max_uses:3,allowed_domains:['inflowtechnologies.com']}]}
     else if(c.provider==='openai'){hd.Authorization='Bearer '+c.apiKey;body={model:c.model,max_tokens:+c.maxTokens||700,temperature:+c.temperature,messages:[{role:'system',content:sys},...msgs]}}
-    else{if(c.apiKey)hd.Authorization='Bearer '+c.apiKey;body={model:c.model,max_tokens:+c.maxTokens||700,temperature:+c.temperature,system:sys,messages:msgs}}
+    else{if(c.apiKey)hd.Authorization='Bearer '+c.apiKey;body={model:c.model,max_tokens:+c.maxTokens||700,temperature:+c.temperature,system:sys,messages:msgs};if(c.webSearch!==false)body.web_search={allowed_domains:['inflowtechnologies.com']}}
     const r=await fetch(url,{method:'POST',headers:hd,body:JSON.stringify(body),signal:ctl.signal});
     if(!r.ok)throw new Error('HTTP '+r.status);
-    const d=await r.json();
+    const d=await r.json();S.webUsed=Array.isArray(d.content)&&d.content.some(x=>x.type==='server_tool_use'||x.type==='web_search_tool_result');
     const t=typeof d==='string'?d:d.answer!==undefined&&!d.content?JSON.stringify(d):Array.isArray(d.content)?d.content.filter(x=>x.type==='text').map(x=>x.text).join(''):d.choices&&d.choices[0]?(d.choices[0].message||{}).content:d.text||d.content;
     if(!t)throw new Error('Empty reply');return t;
   }finally{clearTimeout(to)}
 }
-function askContext(){return JSON.stringify({products:S.products.slice(0,200).map(p=>({sku:p.sku,name:p.product_name,brand:p.oem_brand,category:p.category,sub_category:p.sub_category,quantity:Number(p.available_quantity)||0,warehouse:p.warehouse_location,lead_time_weeks:p.lead_time_weeks||null,price_inr:p.price_inr||null,moq:p.moq||null,specs:(p.short_specs||'').slice(0,200)})),categories:SEVEN.map(s=>s.name),collaterals:COLLATERALS.slice(0,60).map(c=>`${c.title} (${c.type}, ${c.oem})`),battle_cards:BATTLE_CARDS.map(c=>({title:c.title,href:'#/battle-cards/'+c.id})),pages:{products:'#/products',demo:'#/demo (book a demo, no account needed)',coe:'#/coe (visit the Centre of Excellence)',cisco_360:'#/cisco-360 (Cisco 360 Partner Program)',collaterals:'#/collaterals',register:'#/register (optional account to keep history)'},today:new Date().toISOString().slice(0,10)})}
+function askContext(){return JSON.stringify({products:S.products.slice(0,200).map(p=>({sku:p.sku,name:p.product_name,brand:p.oem_brand,category:p.category,sub_category:p.sub_category,quantity:Number(p.available_quantity)||0,warehouse:p.warehouse_location,lead_time_weeks:p.lead_time_weeks||null,price_inr:p.price_inr||null,moq:p.moq||null,specs:(p.short_specs||'').slice(0,200)})),categories:SEVEN.map(s=>s.name),collaterals:COLLATERALS.slice(0,60).map(c=>`${c.title} (${c.type}, ${c.oem})`),battle_cards:BATTLE_CARDS.map(c=>({title:c.title,href:'#/battle-cards/'+c.id})),pages:{products:'#/products',demo:'#/demo (book a demo, no account needed)',coe:'#/coe (visit the Centre of Excellence)',cisco_360:'#/cisco-360 (Cisco 360 Partner Program)',collaterals:'#/collaterals',register:'#/register (optional account to keep history)'},today:new Date().toISOString().slice(0,10),inflow_company:INFLOW_SITE})}
 function llmRender(raw){
   let j=null;const m=String(raw).replace(/```json|```/g,'').match(/\{[\s\S]*\}/);try{j=m&&JSON.parse(m[0])}catch(e){}
-  const ans=String((j&&j.answer)||raw).trim();let h=`<p>${esc(ans).replace(/\n/g,'<br>')}</p>`;
+  const ans=String((j&&j.answer)||raw).trim();let h=`<p>${esc(ans).replace(/\n/g,'<br>').replace(/https?:\/\/(?:www\.)?inflowtechnologies\.com[^\s<)]*/gi,u=>`<a href="${u}" target="_blank" rel="noopener">${u}</a>`).replace(/ciscosales@inflow\.com/g,'<a href="mailto:ciscosales@inflow.com">ciscosales@inflow.com</a>')}</p>`;
   const P=((j&&j.skus)||[]).map(s=>S.products.find(p=>p.sku===s)).filter(Boolean).slice(0,5);if(P.length)h+=askCards(P);
   const L=((j&&j.links)||[]).filter(l=>l&&typeof l.href==='string'&&/^#\/[a-z0-9\-\/]*$/i.test(l.href)).slice(0,4).map(l=>[l.href,esc(String(l.label||l.href).slice(0,40))]);
   const act=j&&j.action;if(act==='book_demo')L.push(['#/demo','Book a demo']);if(act==='visit_coe')L.push(['#/coe','Visit the COE']);
@@ -2245,11 +2310,10 @@ async function llmAnswer(q){const c=S.llm,hist=S.askLog.slice(-7,-1).flatMap(m=>
 async function askSend(q){q=q.trim();if(!q)return;if(!$('#ask-log'))openAsk();
   const e={q,a:'<p class="muted">Thinking…</p>',t:'',src:''};S.askLog.push(e);renderAskLog();
   const i=$('#ask-q');if(i){i.value='';i.focus()}const g=$('#gsearch');if(g)g.value='';
-  if(llmReady(S.llm)){try{const r=await llmAnswer(q);e.a=r.html;e.t=r.text;e.src='ai'}catch(err){e.a=askAnswer(q);e.src='fallback'}}else e.a=askAnswer(q);
+  if(llmReady(S.llm)){try{const r=await llmAnswer(q);e.a=r.html;e.t=r.text;e.src='ai';e.web=S.webUsed}catch(err){e.a=askAnswer(q);e.src='fallback'}}else e.a=askAnswer(q);
   if(!e.t){const d=document.createElement('div');d.innerHTML=e.a;e.t=d.textContent.trim().slice(0,600)}
-  if(e.src==='ai')e.a+='<p class="muted small" style="margin:6px 0 0">Answered by AI using site data</p>';
-  else if(e.src==='fallback')e.a+='<p class="muted small" style="margin:6px 0 0">The AI service did not respond, so this answer comes from the site catalogue.</p>';
-  renderAskLog()}
+  
+  renderAskLog();const qi=$('#ask-q');if(qi){qi.disabled=false;qi.scrollIntoView({block:'nearest'})}}
 const fi=(id,label,input,help)=>`<div class="fld"><label for="${id}">${label}</label>${input}${help?`<span class="help">${help}</span>`:''}</div>`;
 function settingsPanel(){const c=S.llm;return `<form id="llmform" class="card pad" novalidate style="max-width:780px"><h3>Ask Inflow: LLM settings</h3>
   <div class="notice warn" style="margin-bottom:16px">${icon('alert')}<span><b>Browser-only demo.</b> These settings and the API key are saved in this browser only, and calls are made from the visitor's browser, so other visitors will not use them. For a live site, choose <b>Custom proxy</b> and point it to a server that holds the key and calls the LLM. Never put a production key in a page.</span></div>
@@ -2257,11 +2321,12 @@ function settingsPanel(){const c=S.llm;return `<form id="llmform" class="card pa
   <div class="fgrid c2">${fi('ll-prov','Provider',`<select id="ll-prov" data-chg="llprov">${[['anthropic','Anthropic (Claude)'],['openai','OpenAI-compatible'],['custom','Custom proxy (your server)']].map(([v,l])=>`<option value="${v}" ${c.provider===v?'selected':''}>${l}</option>`).join('')}</select>`)}${fi('ll-model','Model',`<input id="ll-model" type="text" value="${esc(c.model)}">`)}</div>
   ${fi('ll-end','Endpoint URL',`<input id="ll-end" type="url" value="${esc(c.endpoint)}" placeholder="https://...">`,'Custom proxy receives POST JSON {model, system, messages, temperature, max_tokens} and returns {"answer": "..."} or an OpenAI/Anthropic style reply.')}
   ${fi('ll-key','API key',`<input id="ll-key" type="password" autocomplete="off" value="${esc(c.apiKey)}">`,'Optional for a custom proxy. Stored in this browser only.')}
+  <label class="row" style="margin-bottom:16px;gap:10px"><input type="checkbox" id="ll-web" ${c.webSearch!==false?'checked':''}><span>Let Ask Inflow search inflowtechnologies.com for company, team and services questions (Anthropic provider, or a custom proxy that supports it)</span></label>
   <div class="fgrid c2">${fi('ll-temp','Temperature (0 to 1)',`<input id="ll-temp" type="number" min="0" max="1" step="0.1" value="${esc(c.temperature)}">`)}${fi('ll-max','Max reply tokens',`<input id="ll-max" type="number" min="100" max="4000" step="50" value="${esc(c.maxTokens)}">`)}</div>
   ${fi('ll-sys','System prompt',`<textarea id="ll-sys" rows="9" class="mono">${esc(c.system)}</textarea>`,'Controls how the model decides what to answer and which products or pages to show. Keep the JSON reply format.')}
   <p class="muted small">Data sent to the model on each question: product catalogue with stock and prices, categories, collateral and battle card titles, page links, and the last few messages of the chat. User accounts and requests are never sent.</p>
   <div class="row"><button class="btn cta" type="submit">Save settings</button><button class="btn s" type="button" data-act="llm-test">Test connection</button><button class="btn g" type="button" data-act="llm-reset">Reset prompt</button></div><div id="ll-out" aria-live="polite" style="margin-top:12px"></div></form>`}
-const llmForm=()=>({enabled:$('#ll-on').checked,provider:$('#ll-prov').value,model:$('#ll-model').value.trim(),endpoint:$('#ll-end').value.trim(),apiKey:$('#ll-key').value.trim(),temperature:Math.min(1,Math.max(0,+$('#ll-temp').value||0)),maxTokens:Math.min(4000,Math.max(100,+$('#ll-max').value||700)),system:$('#ll-sys').value.trim()||LLM_DEF_SYS});
+const llmForm=()=>({enabled:$('#ll-on').checked,provider:$('#ll-prov').value,model:$('#ll-model').value.trim(),endpoint:$('#ll-end').value.trim(),apiKey:$('#ll-key').value.trim(),temperature:Math.min(1,Math.max(0,+$('#ll-temp').value||0)),maxTokens:Math.min(4000,Math.max(100,+$('#ll-max').value||700)),webSearch:$('#ll-web').checked,system:$('#ll-sys').value.trim()||LLM_DEF_SYS});
 const llmMsg=(ok,t)=>{$('#ll-out').innerHTML=`<div class="notice ${ok?'ok':'bad'}" role="${ok?'status':'alert'}">${icon(ok?'check':'alert')}<span>${esc(t)}</span></div>`};
 const llmValid=c=>!/^https:\/\//i.test(c.endpoint)&&!/^http:\/\/localhost/i.test(c.endpoint)?'Enter a full https:// endpoint URL.':c.provider!=='custom'&&!c.apiKey?'This provider needs an API key.':!c.model&&c.provider!=='custom'?'Enter a model name.':'';
 Object.assign(ACTIONS,{
