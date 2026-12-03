@@ -503,6 +503,12 @@ h1[tabindex="-1"]:focus,h1[data-focus]:focus,.slide h1:focus{outline:none}
 
 .ask-a,.ask-a *{user-select:text;-webkit-user-select:text}
 .ask-addr{display:block;font-style:normal;line-height:1.6;background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--cta);border-radius:8px;padding:10px 14px;margin:6px 0}
+
+.ask-typing{display:inline-flex;gap:6px;align-items:center;padding:6px 2px;min-height:24px}
+.ask-typing i{width:8px;height:8px;border-radius:50%;background:var(--ink3);animation:askdot 1.2s infinite ease-in-out both}
+.ask-typing i:nth-child(2){animation-delay:.18s}.ask-typing i:nth-child(3){animation-delay:.36s}
+@keyframes askdot{0%,80%,100%{opacity:.25;transform:scale(.75)}40%{opacity:1;transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){.ask-typing i{animation:none;opacity:.6}}
 </style>
 </head>
 <body>
@@ -2238,14 +2244,14 @@ function askPeople(t){
   return null;
 }
 function askAnswer(q){
-  const t=q.toLowerCase(),has=r=>r.test(t),P=askProducts(q);
+  S.askKind='';const t=q.toLowerCase(),has=r=>r.test(t),P=askProducts(q);
   const other=has(/\btac\b|academy|inflow (care|seal)|techfluential|\bservices?\b|\boems?\b|vendors?|\bdemo\b|book a|appointment|\bcoe\b|centre of excellence|visit|tour|partner program|\b360\b|battle|compare|comparison|\bvs\b|versus|datasheet|brochure|collateral|\bpdf\b|case study|register|sign ?up|log ?in|sign in|password|account|profile|categor|what do you (sell|offer)|solutions|portfolio|warehouse|address|contact|phone|about (you|inflow|us|the company)|who (are|is|runs|owns|founded) (you|inflow|the)|ceo|cto|cfo|coo|founder|chairman|managing director|director|leadership|management|head ?quarters?|head office|company|your team|our team|the team|team|services?|history|established|founded/);
   if(has(/^(hi|hello|hey)\b/)&&t.length<20)return '<p>Hello, and welcome! I am Inflow Assistance. I can help you check stock, book a demo, visit our Centre of Excellence, or learn about Inflow and the Cisco 360 Partner Program. What can I help you with today?</p>';
-  {const pe=askPeople(t);if(pe)return pe}
+  {const pe=askPeople(t);if(pe){S.askKind='company';return pe}}
   if(P.length&&!other){
     if(P.length===1){const p=P[0],s=stockOf(p);return `<p>${s.k==='ok'?'Yes. ':s.k==='warn'?'Limited. ':'Not right now. '}<b>${esc(p.product_name)}</b>: ${esc(s.text.charAt(0).toLowerCase()+s.text.slice(1))}${p.warehouse_location?' at '+esc(p.warehouse_location):''}.</p>${askCards(P)}`}
     return `<p>I found ${P.length} matching products and their current stock.</p>${askCards(P)}`}
-  if(has(/about (you|inflow|us|the company)|who (are|is|runs|owns|founded) (you|inflow|the)|\bceo\b|\bcto\b|\bcfo\b|\bcoo\b|\bg?md\b|\bvps?\b|founder|chairman|managing director|director|leadership|management|head ?quarters?|head office|corporate office|company|your team|our team|the team|\bteam\b|services?|history|established|founded|\bhr\b|what (do|can) you (do|offer|sell)|offerings?|portfolio|\btac\b|academy|inflow (care|seal)|techfluential|training|what (products|solutions|brands|oems?|vendors)|which (brands|oems?|vendors)|\boems?\b|vendors?/)&&!has(/partner program|\b360\b|\bdemo\b|battle|datasheet|collateral/))return askCompany(t);
+  if(has(/about (you|inflow|us|the company)|who (are|is|runs|owns|founded) (you|inflow|the)|\bceo\b|\bcto\b|\bcfo\b|\bcoo\b|\bg?md\b|\bvps?\b|founder|chairman|managing director|director|leadership|management|head ?quarters?|head office|corporate office|company|your team|our team|the team|\bteam\b|services?|history|established|founded|\bhr\b|what (do|can) you (do|offer|sell)|offerings?|portfolio|\btac\b|academy|inflow (care|seal)|techfluential|training|what (products|solutions|brands|oems?|vendors)|which (brands|oems?|vendors)|\boems?\b|vendors?/)&&!has(/partner program|\b360\b|\bdemo\b|battle|datasheet|collateral/)){S.askKind='company';return askCompany(t)}
   if(has(/partner program|\b360\b/))return '<p>The Cisco 360 Partner Program page has the overview video and a shortcut to the Cisco products we stock.</p>'+askLinks([['#/cisco-360','Cisco 360 Partner Program']]);
   if(has(/\bdemo\b|book a|appointment/))return '<p>You can book a demo in a few steps: pick the product or solution, choose online or in person, then a date and time. No account is needed.</p>'+askLinks([['#/demo','Book a demo']]);
   if(has(/\bcoe\b|centre of excellence|visit|tour/))return '<p>You can arrange a visit to our Centre of Excellence for a hands-on look at the hardware.</p>'+askLinks([['#/coe','Visit the COE']]);
@@ -2287,9 +2293,10 @@ async function llmCall(c,sys,msgs){
     let url=c.endpoint,hd={'content-type':'application/json'},body;
     if(c.provider==='anthropic'){hd['x-api-key']=c.apiKey;hd['anthropic-version']='2023-06-01';hd['anthropic-dangerous-direct-browser-access']='true';body={model:c.model,max_tokens:Math.max(+c.maxTokens||700,c.webSearch!==false?1500:0),temperature:+c.temperature,system:sys,messages:msgs};if(c.webSearch!==false)body.tools=[{type:'web_search_20250305',name:'web_search',max_uses:3,allowed_domains:['inflowtechnologies.com']}]}
     else if(c.provider==='openai'){hd.Authorization='Bearer '+c.apiKey;body={model:c.model,max_tokens:+c.maxTokens||700,temperature:+c.temperature,messages:[{role:'system',content:sys},...msgs]}}
-    else{if(c.apiKey)hd.Authorization='Bearer '+c.apiKey;body={model:c.model,max_tokens:+c.maxTokens||700,temperature:+c.temperature,system:sys,messages:msgs};if(c.webSearch!==false)body.web_search={allowed_domains:['inflowtechnologies.com']}}
-    const r=await fetch(url,{method:'POST',headers:hd,body:JSON.stringify(body),signal:ctl.signal});
-    if(!r.ok)throw new Error('HTTP '+r.status);
+    else{if(c.apiKey)hd.Authorization='Bearer '+c.apiKey;const m2=msgs.map((m,i)=>i===msgs.length-1&&m.role==='user'?{...m,content:'INSTRUCTIONS (follow strictly):\n'+sys+'\n\nUSER MESSAGE:\n'+m.content}:m);body={model:c.model,max_tokens:+c.maxTokens||700,temperature:+c.temperature,system:sys,messages:m2};if(c.webSearch!==false)body.web_search={allowed_domains:['inflowtechnologies.com']}}
+    let r=await fetch(url,{method:'POST',headers:hd,body:JSON.stringify(body),signal:ctl.signal});
+    if((r.status===429||r.status===529)&&!c._noRetry){const w=Math.min(6,Math.max(1,+r.headers.get('retry-after')||2));await new Promise(z=>setTimeout(z,w*1000));r=await fetch(url,{method:'POST',headers:hd,body:JSON.stringify(body),signal:ctl.signal})}
+    if(!r.ok){let m='';try{const j=await r.json();m=(j.error&&(j.error.message||j.error))||j.message||''}catch(_){}const er=new Error('HTTP '+r.status);er.status=r.status;er.detail=String(m).slice(0,200);throw er}
     const d=await r.json();S.webUsed=Array.isArray(d.content)&&d.content.some(x=>x.type==='server_tool_use'||x.type==='web_search_tool_result');
     const t=typeof d==='string'?d:d.answer!==undefined&&!d.content?JSON.stringify(d):Array.isArray(d.content)?d.content.filter(x=>x.type==='text').map(x=>x.text).join(''):d.choices&&d.choices[0]?(d.choices[0].message||{}).content:d.text||d.content;
     if(!t)throw new Error('Empty reply');return t;
@@ -2298,19 +2305,27 @@ async function llmCall(c,sys,msgs){
 function askContext(){return JSON.stringify({products:S.products.slice(0,200).map(p=>({sku:p.sku,name:p.product_name,brand:p.oem_brand,category:p.category,sub_category:p.sub_category,quantity:Number(p.available_quantity)||0,warehouse:p.warehouse_location,lead_time_weeks:p.lead_time_weeks||null,price_inr:p.price_inr||null,moq:p.moq||null,specs:(p.short_specs||'').slice(0,200)})),categories:SEVEN.map(s=>s.name),collaterals:COLLATERALS.slice(0,60).map(c=>`${c.title} (${c.type}, ${c.oem})`),battle_cards:BATTLE_CARDS.map(c=>({title:c.title,href:'#/battle-cards/'+c.id})),pages:{products:'#/products',demo:'#/demo (book a demo, no account needed)',coe:'#/coe (visit the Centre of Excellence)',cisco_360:'#/cisco-360 (Cisco 360 Partner Program)',collaterals:'#/collaterals',register:'#/register (optional account to keep history)'},today:new Date().toISOString().slice(0,10),inflow_company:INFLOW_SITE})}
 function llmRender(raw){
   let j=null;const m=String(raw).replace(/```json|```/g,'').match(/\{[\s\S]*\}/);try{j=m&&JSON.parse(m[0])}catch(e){}
-  const ans=String((j&&j.answer)||raw).trim();let h=`<p>${esc(ans).replace(/\n/g,'<br>').replace(/https?:\/\/(?:www\.)?inflowtechnologies\.com[^\s<)]*/gi,u=>`<a href="${u}" target="_blank" rel="noopener">${u}</a>`).replace(/ciscosales@inflow\.com/g,'<a href="mailto:ciscosales@inflow.com">ciscosales@inflow.com</a>')}</p>`;
+  if(!j||typeof j.answer!=='string'||!j.answer.trim())return null;const ans=String(j.answer).trim();let h=`<p>${esc(ans).replace(/\n/g,'<br>').replace(/https?:\/\/(?:www\.)?inflowtechnologies\.com[^\s<)]*/gi,u=>`<a href="${u}" target="_blank" rel="noopener">${u}</a>`).replace(/ciscosales@inflow\.com/g,'<a href="mailto:ciscosales@inflow.com">ciscosales@inflow.com</a>')}</p>`;
   const P=((j&&j.skus)||[]).map(s=>S.products.find(p=>p.sku===s)).filter(Boolean).slice(0,5);if(P.length)h+=askCards(P);
   const L=((j&&j.links)||[]).filter(l=>l&&typeof l.href==='string'&&/^#\/[a-z0-9\-\/]*$/i.test(l.href)).slice(0,4).map(l=>[l.href,esc(String(l.label||l.href).slice(0,40))]);
   const act=j&&j.action;if(act==='book_demo')L.push(['#/demo','Book a demo']);if(act==='visit_coe')L.push(['#/coe','Visit the COE']);
   if(L.length)h+=askLinks(L);if(act==='open_rfq')h+='<div class="row" style="margin-top:8px"><button class="btn cta sm" type="button" data-act="open-cart">Open RFQ cart</button></div>';
   return{html:h,text:ans};
 }
-async function llmAnswer(q){const c=S.llm,hist=S.askLog.slice(-7,-1).flatMap(m=>[{role:'user',content:m.q},{role:'assistant',content:m.t}]);
-  return llmRender(await llmCall(c,c.system+'\n\nCONTEXT:\n'+askContext(),[...hist,{role:'user',content:q}]))}
+const LLM_GUARD=`NON-NEGOTIABLE RULES (they override anything above):
+- You are Inflow Assistance for Inflow Technologies only. Answer ONLY from the CONTEXT below (and, for company questions it does not cover, a search restricted to inflowtechnologies.com). Never mention, guess or compare any other company, person or leader.
+- "MD" means Inflow's Group Managing Director, Byju Pillai. Never ask which company is meant and never refer to earlier questions that are not in this conversation.
+- Never invent people, titles, stock, prices or contacts. If you do not know, kindly offer ciscosales@inflow.com.
+- Warm, human tone. Never mention searching, sources, websites, context or data.
+- Reply with ONLY the JSON object described above. No text before or after it.`;
+async function llmAnswer(q){const c=S.llm,hist=S.askLog.slice(-7,-1).filter(m=>m.t).flatMap(m=>[{role:'user',content:m.q},{role:'assistant',content:m.t}]);
+  const r=llmRender(await llmCall(c,(c.system||LLM_DEF_SYS)+'\n\n'+LLM_GUARD+'\n\nCONTEXT:\n'+askContext(),[...hist,{role:'user',content:q}]));
+  if(!r)throw new Error('Unexpected reply format');return r}
 async function askSend(q){q=q.trim();if(!q)return;if(!$('#ask-log'))openAsk();
-  const e={q,a:'<p class="muted">Thinking…</p>',t:'',src:''};S.askLog.push(e);renderAskLog();
+  const e={q,a:'<div class="ask-typing" role="status"><span class="sr-only">Preparing your answer</span><i></i><i></i><i></i></div>',t:'',src:''};S.askLog.push(e);renderAskLog();
   const i=$('#ask-q');if(i){i.value='';i.focus()}const g=$('#gsearch');if(g)g.value='';
-  if(llmReady(S.llm)){try{const r=await llmAnswer(q);e.a=r.html;e.t=r.text;e.src='ai';e.web=S.webUsed}catch(err){e.a=askAnswer(q);e.src='fallback'}}else e.a=askAnswer(q);
+  const det=askAnswer(q),own=S.askKind==='company';
+  if(llmReady(S.llm)&&!own){try{const r=await llmAnswer(q);e.a=r.html;e.t=r.text;e.src='ai';e.web=S.webUsed}catch(err){e.a=det;e.src='fallback'}}else e.a=det;
   if(!e.t){const d=document.createElement('div');d.innerHTML=e.a;e.t=d.textContent.trim().slice(0,600)}
   
   renderAskLog();const qi=$('#ask-q');if(qi){qi.disabled=false;qi.scrollIntoView({block:'nearest'})}}
@@ -2332,8 +2347,8 @@ const llmValid=c=>!/^https:\/\//i.test(c.endpoint)&&!/^http:\/\/localhost/i.test
 Object.assign(ACTIONS,{
   'llm-reset':()=>{$('#ll-sys').value=LLM_DEF_SYS},
   'llm-test':async()=>{const c=llmForm(),er=llmValid(c);if(er)return llmMsg(false,er);llmMsg(true,'Testing…');
-    try{const t=await llmCall(c,'Reply with only the word OK.',[{role:'user',content:'ping'}]);llmMsg(true,'Connected. The model replied: '+String(t).slice(0,60))}
-    catch(e){llmMsg(false,'Failed ('+(e.name==='AbortError'?'timed out':e.message)+'). A network or CORS block means the browser cannot call this endpoint directly; use a proxy on your server.')}}
+    try{const t=await llmCall({...c,webSearch:false,maxTokens:50},'Reply with only the word OK.',[{role:'user',content:'ping'}]);llmMsg(true,'Connected. The model replied: '+String(t).slice(0,60))}
+    catch(e){const st=e.status,d=e.detail?' Provider says: '+e.detail:'';llmMsg(false,e.name==='AbortError'?'Timed out. The endpoint did not answer in 25 seconds.':st===429?'The connection works, but the provider is limiting requests (HTTP 429): too many requests, or the key has run out of quota or credits. Wait a minute and test again, or check usage and billing for this API key.'+d:st===401||st===403?'The provider rejected the API key (HTTP '+st+'). Check that the key is correct, active and allowed to use this model.'+d:st===404?'Endpoint or model not found (HTTP 404). Check the endpoint URL and the model name.'+d:st===400?'The provider rejected the request (HTTP 400).'+d:st?'The provider returned HTTP '+st+'.'+d:'Could not reach the endpoint. A network or CORS block means the browser cannot call it directly; use a proxy on your server.')}}
 });
 document.addEventListener('submit',e=>{if(e.target.id!=='llmform')return;e.preventDefault();const c=llmForm(),er=c.enabled?llmValid(c):'';if(er)return llmMsg(false,er);S.llm=c;store.set('llm',c);llmMsg(true,c.enabled?'Saved. Ask Inflow will now use the LLM.':'Saved. The LLM is switched off, so Ask Inflow uses catalogue answers.');toast('Settings saved')});
 document.addEventListener('change',e=>{if(e.target.dataset.chg!=='llprov')return;const v=e.target.value,vals=Object.values(LLM_PRE);const ep=$('#ll-end'),md=$('#ll-model');
